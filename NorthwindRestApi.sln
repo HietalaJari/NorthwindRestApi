@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36915.13 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NorthwindRestApi", "NorthwindRestApi\NorthwindRestApi.csproj", "{9C2FB561-A875-4254-B8CD-EE934E50E475}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9C2FB561-A875-4254-B8CD-EE934E50E475}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9C2FB561-A875-4254-B8CD-EE934E50E475}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9C2FB561-A875-4254-B8CD-EE934E50E475}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9C2FB561-A875-4254-B8CD-EE934E50E475}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0596C7F0-62A8-493B-9871-6813235C24B8}
+	EndGlobalSection
+EndGlobal
