@@ -60,7 +60,7 @@ namespace NorthwindRestApi.Controllers
             {
                 db.Customers.Add(cust);
                 db.SaveChanges();
-                return Ok($"Asiakas lisätty tietokantaan { cust.CompanyName} paikasta {cust.City}");
+                return Ok($"Asiakas lisätty tietokantaan {cust.CompanyName} paikasta {cust.City}");
             }
             catch (Exception e)
             {
@@ -69,6 +69,30 @@ namespace NorthwindRestApi.Controllers
 
         }
 
+        // Poistaa asiakkaan id:n perusteella
+        [HttpDelete("{id}")]
+        public ActionResult Delete(string id) 
+        {
+            var asiakas = db.Customers.Find(id);
+
+            if(asiakas != null) //jos id:llä löytyy asiakas
+            {
+                try
+                {
+                    db.Customers.Remove(asiakas);
+                    db.SaveChanges();
+                    return Ok($"Asiakas id:llä {id} poistettu tietokannasta");
+                }
+                catch (Exception e)
+                {
+                    return BadRequest("Tapahtui virhe. Lue lisää: " + e.InnerException);
+                }
+            }
+            else
+            {
+                return NotFound($"Asiakasta id:llä {id} ei löydy");
+            }
+        }
 
 
     }
