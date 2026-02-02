@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NorthwindRestApi.Models;
+using System.Diagnostics.CodeAnalysis;
 
 namespace NorthwindRestApi.Controllers
 {
@@ -16,8 +17,59 @@ namespace NorthwindRestApi.Controllers
         [HttpGet]
         public ActionResult GetAllCustomers()
         {
-            var customers = db.Customers.ToList();
-            return Ok(customers);
+            try
+            {
+                var customers = db.Customers.ToList();
+                return Ok(customers);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Tapahtui virhe. Lue lisää: " + ex.InnerException);
+            }
         }
+
+        // Hakee yhden asiakkaan id:n perusteella
+        [HttpGet("{id}")]
+        //[Route("{id}")] //Vaihtoehtoinen tapa määritellä reitti
+        public ActionResult GetOneCustomersById(string id)
+        {
+            try
+            {
+                var asiakas = db.Customers.Find(id);
+                if (asiakas != null)
+                {
+                    return Ok(asiakas);
+                }
+                else
+                {
+                    //return BadRequest("Asiakasta id:llä" + id + "ei löydy");
+                    return NotFound($"Asiakasta id:llä {id} ei löydy"); //string interpolation
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Tapahtui virhe. Lue lisää: " + ex);
+            }
+        }
+
+        // Lisää uuden asiakkaan tietokantaan
+        [HttpPost]
+        public ActionResult AddNew([FromBody] Customer cust)
+        {
+            try
+            {
+                db.Customers.Add(cust);
+                db.SaveChanges();
+                return Ok($"Asiakas lisätty tietokantaan { cust.CompanyName} paikasta {cust.City}");
+            }
+            catch (Exception e)
+            {
+                return BadRequest("Tapahtui virhe. Lue lisää: " + e.InnerException);
+            }
+
+        }
+
+
+
     }
 }
