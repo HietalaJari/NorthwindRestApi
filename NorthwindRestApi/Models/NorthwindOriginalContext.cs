@@ -77,9 +77,16 @@ public partial class NorthwindOriginalContext : DbContext
 
     public virtual DbSet<Territory> Territories { get; set; }
 
+    public virtual DbSet<User> Users { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=HIETALAJ; Database=NorthwindOriginal;Integrated Security=True;Encrypt=True;Trust Server Certificate=True");
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            optionsBuilder.UseSqlServer(
+                "Server=HIETALAJ;Database=NorthwindOriginal;Trusted_Connection=True;TrustServerCertificate=True");
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -87,75 +94,24 @@ public partial class NorthwindOriginalContext : DbContext
 
         modelBuilder.Entity<AlphabeticalListOfProduct>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Alphabetical list of products");
-
-            entity.Property(e => e.CategoryId).HasColumnName("CategoryID");
-            entity.Property(e => e.CategoryName).HasMaxLength(15);
-            entity.Property(e => e.ProductId).HasColumnName("ProductID");
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.QuantityPerUnit).HasMaxLength(20);
-            entity.Property(e => e.SupplierId).HasColumnName("SupplierID");
-            entity.Property(e => e.UnitPrice).HasColumnType("money");
-        });
-
-        modelBuilder.Entity<Category>(entity =>
-        {
-            entity.HasIndex(e => e.CategoryName, "CategoryName");
-
-            entity.Property(e => e.CategoryId).HasColumnName("CategoryID");
-            entity.Property(e => e.CategoryName).HasMaxLength(15);
-            entity.Property(e => e.Description).HasColumnType("ntext");
-            entity.Property(e => e.Picture).HasColumnType("image");
+            entity.ToView("Alphabetical list of products");
         });
 
         modelBuilder.Entity<CategorySalesFor1997>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Category Sales for 1997");
-
-            entity.Property(e => e.CategoryName).HasMaxLength(15);
-            entity.Property(e => e.CategorySales).HasColumnType("money");
+            entity.ToView("Category Sales for 1997");
         });
 
         modelBuilder.Entity<CurrentProductList>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Current Product List");
+            entity.ToView("Current Product List");
 
-            entity.Property(e => e.ProductId)
-                .ValueGeneratedOnAdd()
-                .HasColumnName("ProductID");
-            entity.Property(e => e.ProductName).HasMaxLength(40);
+            entity.Property(e => e.ProductId).ValueGeneratedOnAdd();
         });
 
         modelBuilder.Entity<Customer>(entity =>
         {
-            entity.HasIndex(e => e.City, "City");
-
-            entity.HasIndex(e => e.CompanyName, "CompanyName");
-
-            entity.HasIndex(e => e.PostalCode, "PostalCode");
-
-            entity.HasIndex(e => e.Region, "Region");
-
-            entity.Property(e => e.CustomerId)
-                .HasMaxLength(5)
-                .IsFixedLength()
-                .HasColumnName("CustomerID");
-            entity.Property(e => e.Address).HasMaxLength(60);
-            entity.Property(e => e.City).HasMaxLength(15);
-            entity.Property(e => e.CompanyName).HasMaxLength(40);
-            entity.Property(e => e.ContactName).HasMaxLength(30);
-            entity.Property(e => e.ContactTitle).HasMaxLength(30);
-            entity.Property(e => e.Country).HasMaxLength(15);
-            entity.Property(e => e.Fax).HasMaxLength(24);
-            entity.Property(e => e.Phone).HasMaxLength(24);
-            entity.Property(e => e.PostalCode).HasMaxLength(10);
-            entity.Property(e => e.Region).HasMaxLength(15);
+            entity.Property(e => e.CustomerId).IsFixedLength();
 
             entity.HasMany(d => d.CustomerTypes).WithMany(p => p.Customers)
                 .UsingEntity<Dictionary<string, object>>(
@@ -185,56 +141,19 @@ public partial class NorthwindOriginalContext : DbContext
 
         modelBuilder.Entity<CustomerAndSuppliersByCity>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Customer and Suppliers by City");
-
-            entity.Property(e => e.City).HasMaxLength(15);
-            entity.Property(e => e.CompanyName).HasMaxLength(40);
-            entity.Property(e => e.ContactName).HasMaxLength(30);
-            entity.Property(e => e.Relationship)
-                .HasMaxLength(9)
-                .IsUnicode(false);
+            entity.ToView("Customer and Suppliers by City");
         });
 
         modelBuilder.Entity<CustomerDemographic>(entity =>
         {
             entity.HasKey(e => e.CustomerTypeId).IsClustered(false);
 
-            entity.Property(e => e.CustomerTypeId)
-                .HasMaxLength(10)
-                .IsFixedLength()
-                .HasColumnName("CustomerTypeID");
-            entity.Property(e => e.CustomerDesc).HasColumnType("ntext");
+            entity.Property(e => e.CustomerTypeId).IsFixedLength();
         });
 
         modelBuilder.Entity<Employee>(entity =>
         {
-            entity.HasIndex(e => e.LastName, "LastName");
-
-            entity.HasIndex(e => e.PostalCode, "PostalCode");
-
-            entity.Property(e => e.EmployeeId).HasColumnName("EmployeeID");
-            entity.Property(e => e.Address).HasMaxLength(60);
-            entity.Property(e => e.BirthDate).HasColumnType("datetime");
-            entity.Property(e => e.City).HasMaxLength(15);
-            entity.Property(e => e.Country).HasMaxLength(15);
-            entity.Property(e => e.Extension).HasMaxLength(4);
-            entity.Property(e => e.FirstName).HasMaxLength(10);
-            entity.Property(e => e.HireDate).HasColumnType("datetime");
-            entity.Property(e => e.HomePhone).HasMaxLength(24);
-            entity.Property(e => e.LastName).HasMaxLength(20);
-            entity.Property(e => e.Notes).HasColumnType("ntext");
-            entity.Property(e => e.Photo).HasColumnType("image");
-            entity.Property(e => e.PhotoPath).HasMaxLength(255);
-            entity.Property(e => e.PostalCode).HasMaxLength(10);
-            entity.Property(e => e.Region).HasMaxLength(15);
-            entity.Property(e => e.Title).HasMaxLength(30);
-            entity.Property(e => e.TitleOfCourtesy).HasMaxLength(25);
-
-            entity.HasOne(d => d.ReportsToNavigation).WithMany(p => p.InverseReportsToNavigation)
-                .HasForeignKey(d => d.ReportsTo)
-                .HasConstraintName("FK_Employees_Employees");
+            entity.HasOne(d => d.ReportsToNavigation).WithMany(p => p.InverseReportsToNavigation).HasConstraintName("FK_Employees_Employees");
 
             entity.HasMany(d => d.Territories).WithMany(p => p.Employees)
                 .UsingEntity<Dictionary<string, object>>(
@@ -260,399 +179,151 @@ public partial class NorthwindOriginalContext : DbContext
 
         modelBuilder.Entity<Invoice>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Invoices");
+            entity.ToView("Invoices");
 
-            entity.Property(e => e.Address).HasMaxLength(60);
-            entity.Property(e => e.City).HasMaxLength(15);
-            entity.Property(e => e.Country).HasMaxLength(15);
-            entity.Property(e => e.CustomerId)
-                .HasMaxLength(5)
-                .IsFixedLength()
-                .HasColumnName("CustomerID");
-            entity.Property(e => e.CustomerName).HasMaxLength(40);
-            entity.Property(e => e.ExtendedPrice).HasColumnType("money");
-            entity.Property(e => e.Freight).HasColumnType("money");
-            entity.Property(e => e.OrderDate).HasColumnType("datetime");
-            entity.Property(e => e.OrderId).HasColumnName("OrderID");
-            entity.Property(e => e.PostalCode).HasMaxLength(10);
-            entity.Property(e => e.ProductId).HasColumnName("ProductID");
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.Region).HasMaxLength(15);
-            entity.Property(e => e.RequiredDate).HasColumnType("datetime");
-            entity.Property(e => e.Salesperson).HasMaxLength(31);
-            entity.Property(e => e.ShipAddress).HasMaxLength(60);
-            entity.Property(e => e.ShipCity).HasMaxLength(15);
-            entity.Property(e => e.ShipCountry).HasMaxLength(15);
-            entity.Property(e => e.ShipName).HasMaxLength(40);
-            entity.Property(e => e.ShipPostalCode).HasMaxLength(10);
-            entity.Property(e => e.ShipRegion).HasMaxLength(15);
-            entity.Property(e => e.ShippedDate).HasColumnType("datetime");
-            entity.Property(e => e.ShipperName).HasMaxLength(40);
-            entity.Property(e => e.UnitPrice).HasColumnType("money");
+            entity.Property(e => e.CustomerId).IsFixedLength();
         });
 
         modelBuilder.Entity<Login>(entity =>
         {
             entity.HasKey(e => e.LoginId).HasName("PK_Login");
 
-            entity.Property(e => e.PassWord)
-                .HasMaxLength(50)
-                .UseCollation("SQL_Latin1_General_CP1_CS_AS");
-            entity.Property(e => e.UserName).HasMaxLength(50);
+            entity.Property(e => e.PassWord).UseCollation("SQL_Latin1_General_CP1_CS_AS");
         });
 
         modelBuilder.Entity<Order>(entity =>
         {
-            entity.HasIndex(e => e.CustomerId, "CustomerID");
+            entity.Property(e => e.CustomerId).IsFixedLength();
+            entity.Property(e => e.Freight).HasDefaultValue(0m);
 
-            entity.HasIndex(e => e.CustomerId, "CustomersOrders");
+            entity.HasOne(d => d.Customer).WithMany(p => p.Orders).HasConstraintName("FK_Orders_Customers");
 
-            entity.HasIndex(e => e.EmployeeId, "EmployeeID");
+            entity.HasOne(d => d.Employee).WithMany(p => p.Orders).HasConstraintName("FK_Orders_Employees");
 
-            entity.HasIndex(e => e.EmployeeId, "EmployeesOrders");
-
-            entity.HasIndex(e => e.OrderDate, "OrderDate");
-
-            entity.HasIndex(e => e.ShipPostalCode, "ShipPostalCode");
-
-            entity.HasIndex(e => e.ShippedDate, "ShippedDate");
-
-            entity.HasIndex(e => e.ShipVia, "ShippersOrders");
-
-            entity.Property(e => e.OrderId).HasColumnName("OrderID");
-            entity.Property(e => e.CustomerId)
-                .HasMaxLength(5)
-                .IsFixedLength()
-                .HasColumnName("CustomerID");
-            entity.Property(e => e.EmployeeId).HasColumnName("EmployeeID");
-            entity.Property(e => e.Freight)
-                .HasDefaultValue(0m)
-                .HasColumnType("money");
-            entity.Property(e => e.OrderDate).HasColumnType("datetime");
-            entity.Property(e => e.RequiredDate).HasColumnType("datetime");
-            entity.Property(e => e.ShipAddress).HasMaxLength(60);
-            entity.Property(e => e.ShipCity).HasMaxLength(15);
-            entity.Property(e => e.ShipCountry).HasMaxLength(15);
-            entity.Property(e => e.ShipName).HasMaxLength(40);
-            entity.Property(e => e.ShipPostalCode).HasMaxLength(10);
-            entity.Property(e => e.ShipRegion).HasMaxLength(15);
-            entity.Property(e => e.ShippedDate).HasColumnType("datetime");
-
-            entity.HasOne(d => d.Customer).WithMany(p => p.Orders)
-                .HasForeignKey(d => d.CustomerId)
-                .HasConstraintName("FK_Orders_Customers");
-
-            entity.HasOne(d => d.Employee).WithMany(p => p.Orders)
-                .HasForeignKey(d => d.EmployeeId)
-                .HasConstraintName("FK_Orders_Employees");
-
-            entity.HasOne(d => d.ShipViaNavigation).WithMany(p => p.Orders)
-                .HasForeignKey(d => d.ShipVia)
-                .HasConstraintName("FK_Orders_Shippers");
+            entity.HasOne(d => d.ShipViaNavigation).WithMany(p => p.Orders).HasConstraintName("FK_Orders_Shippers");
         });
 
         modelBuilder.Entity<OrderDetail>(entity =>
         {
             entity.HasKey(e => new { e.OrderId, e.ProductId }).HasName("PK_Order_Details");
 
-            entity.ToTable("Order Details");
-
-            entity.HasIndex(e => e.OrderId, "OrderID");
-
-            entity.HasIndex(e => e.OrderId, "OrdersOrder_Details");
-
-            entity.HasIndex(e => e.ProductId, "ProductID");
-
-            entity.HasIndex(e => e.ProductId, "ProductsOrder_Details");
-
-            entity.Property(e => e.OrderId).HasColumnName("OrderID");
-            entity.Property(e => e.ProductId).HasColumnName("ProductID");
             entity.Property(e => e.Quantity).HasDefaultValue((short)1);
-            entity.Property(e => e.UnitPrice).HasColumnType("money");
 
             entity.HasOne(d => d.Order).WithMany(p => p.OrderDetails)
-                .HasForeignKey(d => d.OrderId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Order_Details_Orders");
 
             entity.HasOne(d => d.Product).WithMany(p => p.OrderDetails)
-                .HasForeignKey(d => d.ProductId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Order_Details_Products");
         });
 
         modelBuilder.Entity<OrderDetailsExtended>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Order Details Extended");
-
-            entity.Property(e => e.ExtendedPrice).HasColumnType("money");
-            entity.Property(e => e.OrderId).HasColumnName("OrderID");
-            entity.Property(e => e.ProductId).HasColumnName("ProductID");
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.UnitPrice).HasColumnType("money");
+            entity.ToView("Order Details Extended");
         });
 
         modelBuilder.Entity<OrderSubtotal>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Order Subtotals");
-
-            entity.Property(e => e.OrderId).HasColumnName("OrderID");
-            entity.Property(e => e.Subtotal).HasColumnType("money");
+            entity.ToView("Order Subtotals");
         });
 
         modelBuilder.Entity<OrdersQry>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Orders Qry");
+            entity.ToView("Orders Qry");
 
-            entity.Property(e => e.Address).HasMaxLength(60);
-            entity.Property(e => e.City).HasMaxLength(15);
-            entity.Property(e => e.CompanyName).HasMaxLength(40);
-            entity.Property(e => e.Country).HasMaxLength(15);
-            entity.Property(e => e.CustomerId)
-                .HasMaxLength(5)
-                .IsFixedLength()
-                .HasColumnName("CustomerID");
-            entity.Property(e => e.EmployeeId).HasColumnName("EmployeeID");
-            entity.Property(e => e.Freight).HasColumnType("money");
-            entity.Property(e => e.OrderDate).HasColumnType("datetime");
-            entity.Property(e => e.OrderId).HasColumnName("OrderID");
-            entity.Property(e => e.PostalCode).HasMaxLength(10);
-            entity.Property(e => e.Region).HasMaxLength(15);
-            entity.Property(e => e.RequiredDate).HasColumnType("datetime");
-            entity.Property(e => e.ShipAddress).HasMaxLength(60);
-            entity.Property(e => e.ShipCity).HasMaxLength(15);
-            entity.Property(e => e.ShipCountry).HasMaxLength(15);
-            entity.Property(e => e.ShipName).HasMaxLength(40);
-            entity.Property(e => e.ShipPostalCode).HasMaxLength(10);
-            entity.Property(e => e.ShipRegion).HasMaxLength(15);
-            entity.Property(e => e.ShippedDate).HasColumnType("datetime");
+            entity.Property(e => e.CustomerId).IsFixedLength();
         });
 
         modelBuilder.Entity<Product>(entity =>
         {
-            entity.HasIndex(e => e.CategoryId, "CategoriesProducts");
-
-            entity.HasIndex(e => e.CategoryId, "CategoryID");
-
-            entity.HasIndex(e => e.ProductName, "ProductName");
-
-            entity.HasIndex(e => e.SupplierId, "SupplierID");
-
-            entity.HasIndex(e => e.SupplierId, "SuppliersProducts");
-
-            entity.Property(e => e.ProductId).HasColumnName("ProductID");
-            entity.Property(e => e.CategoryId).HasColumnName("CategoryID");
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.QuantityPerUnit).HasMaxLength(20);
             entity.Property(e => e.ReorderLevel).HasDefaultValue((short)0);
-            entity.Property(e => e.SupplierId).HasColumnName("SupplierID");
-            entity.Property(e => e.UnitPrice)
-                .HasDefaultValue(0m)
-                .HasColumnType("money");
+            entity.Property(e => e.UnitPrice).HasDefaultValue(0m);
             entity.Property(e => e.UnitsInStock).HasDefaultValue((short)0);
             entity.Property(e => e.UnitsOnOrder).HasDefaultValue((short)0);
 
-            entity.HasOne(d => d.Category).WithMany(p => p.Products)
-                .HasForeignKey(d => d.CategoryId)
-                .HasConstraintName("FK_Products_Categories");
+            entity.HasOne(d => d.Category).WithMany(p => p.Products).HasConstraintName("FK_Products_Categories");
 
-            entity.HasOne(d => d.Supplier).WithMany(p => p.Products)
-                .HasForeignKey(d => d.SupplierId)
-                .HasConstraintName("FK_Products_Suppliers");
+            entity.HasOne(d => d.Supplier).WithMany(p => p.Products).HasConstraintName("FK_Products_Suppliers");
         });
 
         modelBuilder.Entity<ProductSales10BestForAllTime>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("ProductSales10Best forAllTimes");
-
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.Rowid).HasColumnName("rowid");
+            entity.ToView("ProductSales10Best forAllTimes");
         });
 
         modelBuilder.Entity<ProductSalesFor1997>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Product Sales for 1997");
-
-            entity.Property(e => e.CategoryName).HasMaxLength(15);
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.ProductSales).HasColumnType("money");
+            entity.ToView("Product Sales for 1997");
         });
 
         modelBuilder.Entity<ProductSalesForAllTime>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Product Sales forAllTimes");
-
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.Rowid).HasColumnName("rowid");
+            entity.ToView("Product Sales forAllTimes");
         });
 
         modelBuilder.Entity<ProductsAboveAveragePrice>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Products Above Average Price");
-
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.UnitPrice).HasColumnType("money");
+            entity.ToView("Products Above Average Price");
         });
 
         modelBuilder.Entity<ProductsByCategory>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Products by Category");
-
-            entity.Property(e => e.CategoryName).HasMaxLength(15);
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.QuantityPerUnit).HasMaxLength(20);
-            entity.Property(e => e.Rowid).HasColumnName("rowid");
+            entity.ToView("Products by Category");
         });
 
         modelBuilder.Entity<ProductsDailySale>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("ProductsDailySales");
-
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.Rowid).HasColumnName("rowid");
+            entity.ToView("ProductsDailySales");
         });
 
         modelBuilder.Entity<QuarterlyOrder>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Quarterly Orders");
+            entity.ToView("Quarterly Orders");
 
-            entity.Property(e => e.City).HasMaxLength(15);
-            entity.Property(e => e.CompanyName).HasMaxLength(40);
-            entity.Property(e => e.Country).HasMaxLength(15);
-            entity.Property(e => e.CustomerId)
-                .HasMaxLength(5)
-                .IsFixedLength()
-                .HasColumnName("CustomerID");
+            entity.Property(e => e.CustomerId).IsFixedLength();
         });
 
         modelBuilder.Entity<Region>(entity =>
         {
             entity.HasKey(e => e.RegionId).IsClustered(false);
 
-            entity.ToTable("Region");
-
-            entity.Property(e => e.RegionId)
-                .ValueGeneratedNever()
-                .HasColumnName("RegionID");
-            entity.Property(e => e.RegionDescription)
-                .HasMaxLength(50)
-                .IsFixedLength();
+            entity.Property(e => e.RegionId).ValueGeneratedNever();
+            entity.Property(e => e.RegionDescription).IsFixedLength();
         });
 
         modelBuilder.Entity<SalesByCategory>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Sales by Category");
-
-            entity.Property(e => e.CategoryId).HasColumnName("CategoryID");
-            entity.Property(e => e.CategoryName).HasMaxLength(15);
-            entity.Property(e => e.ProductName).HasMaxLength(40);
-            entity.Property(e => e.ProductSales).HasColumnType("money");
+            entity.ToView("Sales by Category");
         });
 
         modelBuilder.Entity<SalesTotalsByAmount>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Sales Totals by Amount");
-
-            entity.Property(e => e.CompanyName).HasMaxLength(40);
-            entity.Property(e => e.OrderId).HasColumnName("OrderID");
-            entity.Property(e => e.SaleAmount).HasColumnType("money");
-            entity.Property(e => e.ShippedDate).HasColumnType("datetime");
+            entity.ToView("Sales Totals by Amount");
         });
 
         modelBuilder.Entity<Shipper>(entity =>
         {
-            entity.Property(e => e.ShipperId).HasColumnName("ShipperID");
-            entity.Property(e => e.CompanyName).HasMaxLength(40);
-            entity.Property(e => e.Phone).HasMaxLength(24);
-            entity.Property(e => e.RegionId).HasColumnName("RegionID");
-
-            entity.HasOne(d => d.Region).WithMany(p => p.Shippers)
-                .HasForeignKey(d => d.RegionId)
-                .HasConstraintName("FK_Shippers_Region");
+            entity.HasOne(d => d.Region).WithMany(p => p.Shippers).HasConstraintName("FK_Shippers_Region");
         });
 
         modelBuilder.Entity<SummaryOfSalesByQuarter>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Summary of Sales by Quarter");
-
-            entity.Property(e => e.OrderId).HasColumnName("OrderID");
-            entity.Property(e => e.ShippedDate).HasColumnType("datetime");
-            entity.Property(e => e.Subtotal).HasColumnType("money");
+            entity.ToView("Summary of Sales by Quarter");
         });
 
         modelBuilder.Entity<SummaryOfSalesByYear>(entity =>
         {
-            entity
-                .HasNoKey()
-                .ToView("Summary of Sales by Year");
-
-            entity.Property(e => e.OrderId).HasColumnName("OrderID");
-            entity.Property(e => e.ShippedDate).HasColumnType("datetime");
-            entity.Property(e => e.Subtotal).HasColumnType("money");
-        });
-
-        modelBuilder.Entity<Supplier>(entity =>
-        {
-            entity.HasIndex(e => e.CompanyName, "CompanyName");
-
-            entity.HasIndex(e => e.PostalCode, "PostalCode");
-
-            entity.Property(e => e.SupplierId).HasColumnName("SupplierID");
-            entity.Property(e => e.Address).HasMaxLength(60);
-            entity.Property(e => e.City).HasMaxLength(15);
-            entity.Property(e => e.CompanyName).HasMaxLength(40);
-            entity.Property(e => e.ContactName).HasMaxLength(30);
-            entity.Property(e => e.ContactTitle).HasMaxLength(30);
-            entity.Property(e => e.Country).HasMaxLength(15);
-            entity.Property(e => e.Fax).HasMaxLength(24);
-            entity.Property(e => e.HomePage).HasColumnType("ntext");
-            entity.Property(e => e.Phone).HasMaxLength(24);
-            entity.Property(e => e.PostalCode).HasMaxLength(10);
-            entity.Property(e => e.Region).HasMaxLength(15);
+            entity.ToView("Summary of Sales by Year");
         });
 
         modelBuilder.Entity<Territory>(entity =>
         {
             entity.HasKey(e => e.TerritoryId).IsClustered(false);
 
-            entity.Property(e => e.TerritoryId)
-                .HasMaxLength(20)
-                .HasColumnName("TerritoryID");
-            entity.Property(e => e.RegionId).HasColumnName("RegionID");
-            entity.Property(e => e.TerritoryDescription)
-                .HasMaxLength(50)
-                .IsFixedLength();
+            entity.Property(e => e.TerritoryDescription).IsFixedLength();
 
             entity.HasOne(d => d.Region).WithMany(p => p.Territories)
-                .HasForeignKey(d => d.RegionId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Territories_Region");
         });
